@@ -2,11 +2,13 @@
 
 | Crate | Contents |
 |---|---|
+| `libobs-rs` | Parts of libobs itself, linked into it by CMake |
 | `obs-rust-capture` | The plugin: a "Display Capture (Rust)" source for Windows |
 | `obs-sys` | libobs bindings, generated from this repository's headers |
 | `obs-rt-pipeline` | Portable building blocks without `unsafe` or OBS dependencies |
 
-The C sources are unchanged. The plugin registers a separate source type,
+[PORTING.md](PORTING.md) tracks the rewrite of OBS as a whole. The rest of this page is
+about the plugin. It registers a separate source type,
 `rust_monitor_capture`, next to the built-in `monitor_capture`.
 
 ## Design

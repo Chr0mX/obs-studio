@@ -1,0 +1,7 @@
+/* Keeps the internals of the Rust standard library, and functions that are
+ * internal to libobs, out of its exports. */
+{
+  global: *;
+  local: _R*; _ZN*; rust_eh_personality; __rust*; __rdl*; __rg*; __rustc*;
+    utf8_to_wchar; wchar_to_utf8;
+};

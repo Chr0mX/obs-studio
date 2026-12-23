@@ -25,17 +25,19 @@ endif()
 add_library(libobs SHARED)
 add_library(OBS::libobs ALIAS libobs)
 
+include(cmake/rust.cmake)
+
 target_sources(
   libobs
   PRIVATE
-    $<$<BOOL:${ENABLE_HEVC}>:obs-hevc.c>
+    $<$<AND:$<BOOL:${ENABLE_HEVC}>,$<NOT:$<BOOL:${ENABLE_RUST}>>>:obs-hevc.c>
     $<$<BOOL:${ENABLE_HEVC}>:obs-hevc.h>
     obs-audio-controls.c
     obs-audio-controls.h
     obs-audio.c
-    obs-av1.c
+    $<$<NOT:$<BOOL:${ENABLE_RUST}>>:obs-av1.c>
     obs-av1.h
-    obs-avc.c
+    $<$<NOT:$<BOOL:${ENABLE_RUST}>>:obs-avc.c>
     obs-avc.h
     obs-canvas.c
     obs-config.h
@@ -60,7 +62,7 @@ target_sources(
     obs-missing-files.h
     obs-module.c
     obs-module.h
-    obs-nal.c
+    $<$<NOT:$<BOOL:${ENABLE_RUST}>>:obs-nal.c>
     obs-nal.h
     obs-output-delay.c
     obs-output.c
@@ -90,7 +92,7 @@ target_sources(
     util/array-serializer.h
     util/base.c
     util/base.h
-    util/bitstream.c
+    $<$<NOT:$<BOOL:${ENABLE_RUST}>>:util/bitstream.c>
     util/bitstream.h
     util/bmem.c
     util/bmem.h
@@ -103,7 +105,7 @@ target_sources(
     util/cf-parser.h
     util/config-file.c
     util/config-file.h
-    util/crc32.c
+    $<$<NOT:$<BOOL:${ENABLE_RUST}>>:util/crc32.c>
     util/crc32.h
     util/curl/curl-helper.h
     util/darray.h
@@ -131,7 +133,7 @@ target_sources(
     util/text-lookup.c
     util/text-lookup.h
     util/threading.h
-    util/utf8.c
+    $<$<NOT:$<BOOL:${ENABLE_RUST}>>:util/utf8.c>
     util/utf8.h
     util/uthash.h
     util/util.hpp

@@ -4,6 +4,7 @@ on:
     branches:
       - Rust-Rewrite
     paths:
+      - 'libobs/**'
       - 'rust/**'
       - '.github/workflows/rust.yaml'
   workflow_dispatch:
@@ -32,6 +33,8 @@ jobs:
         run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
       - name: Test
         run: cargo test --locked --package obs-rt-pipeline
+      - name: Compare With the C Implementations
+        run: cargo test --locked --release --package libobs-rs --features reference
 
   windows:
     name: Windows x64 plugin 🪟
@@ -82,3 +85,40 @@ jobs:
           name: obs_rust_capture-windows-x64
           path: rust/package
           if-no-files-found: error
+
+  libobs:
+    name: libobs with Rust inside, Windows x64 🪟
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Compare With the C Implementations
+        working-directory: rust
+        run: cargo test --locked --release --package libobs-rs --features reference
+      - name: Configure
+        run: >
+          cmake --preset windows-ci-x64
+          -DENABLE_RUST=ON
+          -DENABLE_FRONTEND=OFF
+          -DENABLE_CORE_MODULES=OFF
+          -DENABLE_BROWSER=OFF
+          -DENABLE_SCRIPTING=OFF
+          -DOBS_VERSION_OVERRIDE=33.0.1
+      - name: Build libobs
+        run: cmake --build build_x64 --config RelWithDebInfo --target libobs --parallel
+      - name: Check Exports
+        run: |
+          $dll = Get-ChildItem -Recurse build_x64/libobs -Filter obs.dll | Select-Object -First 1
+          $bytes = [System.Text.Encoding]::ASCII.GetString([System.IO.File]::ReadAllBytes($dll.FullName))
+          $internal = 'utf8_to_wchar', 'wchar_to_utf8'
+          $wanted = Get-Content rust/libobs-rs/exports.txt | Where-Object { $_ -notin $internal }
+          # The export name table stores names as terminated strings.
+          $missing = $wanted | Where-Object { -not $bytes.Contains("`0$_`0") }
+          if ($missing) { throw "obs.dll does not export: $missing" }
+          Write-Output "$($dll.FullName) exports all $($wanted.Count) functions"

@@ -1,0 +1,31 @@
+[package]
+name = "libobs-rs"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "GPL-2.0-or-later"
+description = "The parts of libobs that have been rewritten in Rust"
+publish = false
+
+[lib]
+crate-type = ["staticlib", "rlib"]
+# libobs provides the allocator, so tests need a harness that stands in for it.
+test = false
+doctest = false
+
+[features]
+# Compiles the C implementations next to the Rust ones so that tests can compare them.
+reference = ["dep:cc"]
+
+[dependencies]
+memchr = "2.7"
+
+[build-dependencies]
+cc = { version = "1.2", optional = true }
+
+[[test]]
+name = "against_c"
+required-features = ["reference"]
+
+[lints]
+workspace = true
