@@ -27,6 +27,10 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
+      - name: Install Headers for the C Implementations
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends uthash-dev uuid-dev
       - name: Check formatting
         run: cargo fmt --all --check
       - name: Lint
@@ -99,9 +103,6 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
-      - name: Compare With the C Implementations
-        working-directory: rust
-        run: cargo test --locked --release --package libobs-rs --features reference
       - name: Configure
         # CMake takes the version from the tag, which a shallow checkout lacks. The nested
         # 32-bit configuration does not receive OBS_VERSION_OVERRIDE.
@@ -113,6 +114,13 @@ jobs:
             -DENABLE_CORE_MODULES=OFF `
             -DENABLE_BROWSER=OFF `
             -DENABLE_SCRIPTING=OFF
+      - name: Compare With the C Implementations
+        # Configuring has downloaded the library that the C code uses.
+        working-directory: rust
+        run: |
+          $header = Get-ChildItem -Recurse ../.deps -Filter uthash.h | Select-Object -First 1
+          $env:CFLAGS = "/I$($header.DirectoryName)"
+          cargo test --locked --release --package libobs-rs --features reference
       - name: Build libobs
         run: cmake --build build_x64 --config RelWithDebInfo --target libobs --parallel
       - name: Check Exports

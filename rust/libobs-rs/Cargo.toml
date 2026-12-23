@@ -9,7 +9,7 @@ publish = false
 
 [lib]
 crate-type = ["staticlib", "rlib"]
-# libobs provides the allocator, so tests need a harness that stands in for it.
+# The crate calls C functions of libobs, so tests need a harness that has them.
 test = false
 doctest = false
 
@@ -25,6 +25,10 @@ cc = { version = "1.2", optional = true }
 
 [[test]]
 name = "against_c"
+required-features = ["reference"]
+
+[[test]]
+name = "util_against_c"
 required-features = ["reference"]
 
 [lints]

@@ -8,16 +8,30 @@
 //! pointers are valid for the sizes passed with them, and buffers returned through
 //! out-parameters come from `bmalloc` and are released by the caller with `bfree`.
 
-#![allow(clippy::missing_safety_doc)]
+#![allow(clippy::missing_safety_doc, clippy::new_without_default)]
 
 pub mod av1;
 pub mod avc;
 pub mod bitstream;
+pub mod bmem;
+pub mod buffered_file;
+pub mod callback;
+pub mod cf_lexer;
+pub mod cf_parser;
+pub mod config_file;
 pub mod crc32;
+pub mod dstr;
+mod file;
 pub mod hevc;
+pub mod lexer;
+mod log;
 mod mem;
 pub mod nal;
 pub mod packet;
+pub mod serializer;
+mod sync;
+pub mod task;
+pub mod text_lookup;
 pub mod utf8;
 
 /// # Safety

@@ -88,33 +88,34 @@ target_sources(
 target_sources(
   libobs
   PRIVATE
-    util/array-serializer.c
+    $<$<NOT:$<BOOL:${ENABLE_RUST}>>:util/array-serializer.c>
     util/array-serializer.h
     util/base.c
     util/base.h
     $<$<NOT:$<BOOL:${ENABLE_RUST}>>:util/bitstream.c>
     util/bitstream.h
-    util/bmem.c
+    $<$<NOT:$<BOOL:${ENABLE_RUST}>>:util/bmem.c>
     util/bmem.h
-    util/buffered-file-serializer.c
+    $<$<NOT:$<BOOL:${ENABLE_RUST}>>:util/buffered-file-serializer.c>
     util/buffered-file-serializer.h
     util/c99defs.h
-    util/cf-lexer.c
+    $<$<NOT:$<BOOL:${ENABLE_RUST}>>:util/cf-lexer.c>
     util/cf-lexer.h
-    util/cf-parser.c
+    $<$<NOT:$<BOOL:${ENABLE_RUST}>>:util/cf-parser.c>
     util/cf-parser.h
-    util/config-file.c
+    $<$<NOT:$<BOOL:${ENABLE_RUST}>>:util/config-file.c>
     util/config-file.h
     $<$<NOT:$<BOOL:${ENABLE_RUST}>>:util/crc32.c>
     util/crc32.h
     util/curl/curl-helper.h
     util/darray.h
     util/deque.h
-    util/dstr.c
+    $<$<NOT:$<BOOL:${ENABLE_RUST}>>:util/dstr.c>
+    util/dstr-printf.c
     util/dstr.h
-    util/file-serializer.c
+    $<$<NOT:$<BOOL:${ENABLE_RUST}>>:util/file-serializer.c>
     util/file-serializer.h
-    util/lexer.c
+    $<$<NOT:$<BOOL:${ENABLE_RUST}>>:util/lexer.c>
     util/lexer.h
     util/pipe.c
     util/pipe.h
@@ -128,9 +129,9 @@ target_sources(
     util/source-profiler.h
     util/spsc-fifo.h
     util/sse-intrin.h
-    util/task.c
+    $<$<NOT:$<BOOL:${ENABLE_RUST}>>:util/task.c>
     util/task.h
-    util/text-lookup.c
+    $<$<NOT:$<BOOL:${ENABLE_RUST}>>:util/text-lookup.c>
     util/text-lookup.h
     util/threading.h
     $<$<NOT:$<BOOL:${ENABLE_RUST}>>:util/utf8.c>
@@ -144,13 +145,13 @@ target_sources(
 target_sources(
   libobs
   PRIVATE
-    callback/calldata.c
+    $<$<NOT:$<BOOL:${ENABLE_RUST}>>:callback/calldata.c>
     callback/calldata.h
-    callback/decl.c
+    $<$<NOT:$<BOOL:${ENABLE_RUST}>>:callback/decl.c>
     callback/decl.h
-    callback/proc.c
+    $<$<NOT:$<BOOL:${ENABLE_RUST}>>:callback/proc.c>
     callback/proc.h
-    callback/signal.c
+    $<$<NOT:$<BOOL:${ENABLE_RUST}>>:callback/signal.c>
     callback/signal.h
 )
 

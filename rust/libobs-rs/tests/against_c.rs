@@ -1,56 +1,14 @@
 //! Feeds the same input to the Rust functions and to the C files they replace.
 
+mod common;
+
+use common::{bfree, no_leaks, same, Random};
 use libobs_rs::packet::EncoderPacket;
 use libobs_rs::{av1, avc, bitstream, crc32, hevc, nal, utf8};
 use std::ffi::{c_char, c_int, c_long, c_void};
 use std::fmt::Debug;
 use std::ptr::{null, null_mut};
 use std::time::Instant;
-
-/// libobs's allocator, on top of the C runtime's.
-mod bmem {
-    use std::cell::Cell;
-    use std::ffi::c_void;
-
-    thread_local!(pub static LIVE: Cell<isize> = const { Cell::new(0) });
-
-    extern "C" {
-        fn malloc(size: usize) -> *mut c_void;
-        fn realloc(ptr: *mut c_void, size: usize) -> *mut c_void;
-        fn free(ptr: *mut c_void);
-    }
-
-    #[no_mangle]
-    unsafe extern "C" fn bmalloc(size: usize) -> *mut c_void {
-        LIVE.set(LIVE.get() + 1);
-        // SAFETY: plain allocation.
-        unsafe { malloc(size.max(1)) }
-    }
-
-    #[no_mangle]
-    unsafe extern "C" fn brealloc(ptr: *mut c_void, size: usize) -> *mut c_void {
-        LIVE.set(LIVE.get() + isize::from(ptr.is_null()));
-        // SAFETY: the caller passes null or a pointer from this allocator.
-        unsafe { realloc(ptr, size.max(1)) }
-    }
-
-    #[no_mangle]
-    pub unsafe extern "C" fn bfree(ptr: *mut c_void) {
-        LIVE.set(LIVE.get() - isize::from(!ptr.is_null()));
-        // SAFETY: the caller passes null or a pointer from this allocator.
-        unsafe { free(ptr) }
-    }
-
-    #[no_mangle]
-    unsafe extern "C" fn bmemdup(ptr: *const c_void, size: usize) -> *mut c_void {
-        // SAFETY: the caller passes a buffer of that size.
-        unsafe {
-            let copy = bmalloc(size);
-            std::ptr::copy_nonoverlapping(ptr.cast::<u8>(), copy.cast(), size);
-            copy
-        }
-    }
-}
 
 #[cfg(windows)]
 type Wide = u16;
@@ -125,30 +83,12 @@ extern "C" {
     );
 }
 
-/// Repeatable random numbers (xorshift64*).
-struct Random(u64);
+/// Bytes with many start codes, near misses and emulation prevention bytes.
+trait AnnexB {
+    fn annex_b(&mut self) -> Vec<u8>;
+}
 
-impl Random {
-    fn next(&mut self) -> u64 {
-        self.0 ^= self.0 >> 12;
-        self.0 ^= self.0 << 25;
-        self.0 ^= self.0 >> 27;
-        self.0.wrapping_mul(0x2545_F491_4F6C_DD1D)
-    }
-
-    fn below(&mut self, limit: usize) -> usize {
-        (self.next() >> 33) as usize % limit
-    }
-
-    fn pick<T: Copy>(&mut self, from: &[T]) -> T {
-        from[self.below(from.len())]
-    }
-
-    fn bytes(&mut self, len: usize) -> Vec<u8> {
-        (0..len).map(|_| self.next() as u8).collect()
-    }
-
-    /// Bytes with many start codes, near misses and emulation prevention bytes.
+impl AnnexB for Random {
     fn annex_b(&mut self) -> Vec<u8> {
         // Never a dangling pointer, which the C version subtracts from.
         let mut data = Vec::with_capacity(64);
@@ -179,19 +119,9 @@ unsafe fn take(data: *mut u8, size: usize) -> Option<Vec<u8>> {
     // SAFETY: the function under test returned this buffer.
     unsafe {
         let copy = (!data.is_null()).then(|| std::slice::from_raw_parts(data, size).to_vec());
-        bmem::bfree(data.cast());
+        bfree(data.cast());
         copy
     }
-}
-
-fn same<T: PartialEq + Debug>(rust: T, c: T, input: &impl Debug) {
-    assert_eq!(rust, c, "Rust (left) and C (right) differ for {input:02X?}");
-}
-
-fn no_leaks(test: impl FnOnce()) {
-    let before = bmem::LIVE.get();
-    test();
-    assert_eq!(bmem::LIVE.get(), before, "allocations leaked");
 }
 
 fn packet(data: &mut [u8], priority: c_int, keyframe: bool) -> EncoderPacket {
@@ -678,7 +608,7 @@ fn speed() {
             // SAFETY: valid packets; the buffer starts one reference count earlier.
             unsafe {
                 function(&mut out, &source);
-                bmem::bfree(out.data.sub(size_of::<c_long>()).cast());
+                bfree(out.data.sub(size_of::<c_long>()).cast());
             }
         };
         println!(
