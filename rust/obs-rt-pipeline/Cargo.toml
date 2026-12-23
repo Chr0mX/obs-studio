@@ -1,0 +1,27 @@
+[package]
+name = "obs-rt-pipeline"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.75"
+description = "Allocation-free frame pool, lock-free handoff queue, monotonic PTS clock and frame pacer for a high-framerate OBS-style capture pipeline"
+license = "GPL-2.0-or-later"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+crossbeam-queue = "0.3"
+
+[dev-dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+debug = 1
+
+[[example]]
+name = "pacing_sim"
+path = "examples/pacing_sim.rs"
