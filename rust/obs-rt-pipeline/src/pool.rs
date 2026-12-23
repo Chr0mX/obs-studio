@@ -48,9 +48,7 @@ impl FramePool {
         if count == 0 {
             return Err(PoolError::ZeroCapacity);
         }
-        let size = format
-            .frame_size(width, height)
-            .ok_or(PoolError::InvalidDimensions)?;
+        let size = format.frame_size(width, height).ok_or(PoolError::InvalidDimensions)?;
         let free = ArrayQueue::new(count);
         for _ in 0..count {
             // Capacity equals count, so this push cannot fail.

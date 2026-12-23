@@ -12,8 +12,7 @@ use std::thread;
 use std::time::Duration;
 
 use obs_rt_pipeline::{
-    wait_until, FramePacer, FramePool, FrameQueue, LatencyHistogram, MonotonicClock, PixelFormat,
-    PushOutcome,
+    wait_until, FramePacer, FramePool, FrameQueue, LatencyHistogram, MonotonicClock, PixelFormat, PushOutcome,
 };
 
 fn arg_or<T: std::str::FromStr>(idx: usize, default: T) -> T {
@@ -116,7 +115,10 @@ fn main() {
     let (consumed, latency) = consumer.join().expect("consumer panicked");
 
     println!("target: {fps} fps for {seconds} s, consumer work {work_us} µs/frame");
-    println!("produced: {produced}  consumed: {consumed}  evicted: {}", queue.evicted_count());
+    println!(
+        "produced: {produced}  consumed: {consumed}  evicted: {}",
+        queue.evicted_count()
+    );
     println!("dropped (no free buffer): {no_buffer}  missed slots (stalls): {missed}");
     println!(
         "wake lateness  p50 {}  p99 {}  p99.9 {}  max {}",

@@ -83,8 +83,7 @@ impl FramePacer {
     /// Saturates instead of overflowing.
     pub fn deadline_ns(&self, index: u64) -> u64 {
         // index * den * 1e9 can exceed u64, so compute in u128.
-        let offset = (index as u128) * (self.fps_den as u128) * 1_000_000_000u128
-            / (self.fps_num as u128);
+        let offset = (index as u128) * (self.fps_den as u128) * 1_000_000_000u128 / (self.fps_num as u128);
         let total = (self.origin_ns as u128).saturating_add(offset);
         u64::try_from(total).unwrap_or(u64::MAX)
     }
@@ -119,12 +118,9 @@ impl FramePacer {
 
 /// Waits until `clock` reaches `deadline_ns`.
 ///
-/// Sleeps for the bulk of the wait and busy-waits only the last 200 µs. The spin
-/// window trades a little CPU for timing precision; the sleep granularity of the
-/// OS (about 1 ms on default Windows timers, 1 µs-ish on Linux) decides how much
-/// of the wait is spent spinning. On Windows, raise the timer resolution in the
-/// FFI layer (`timeBeginPeriod(1)` or a high-resolution waitable timer) before
-/// relying on this.
+/// Sleeps for the bulk of the wait and busy-waits only the last 200 µs, trading a
+/// little CPU for precision. `std::thread::sleep` uses a high-resolution waitable
+/// timer on Windows 10 1803 and later, so no `timeBeginPeriod` call is needed.
 pub fn wait_until(clock: &MonotonicClock, deadline_ns: u64) {
     const SPIN_WINDOW_NS: u64 = 200_000;
     loop {

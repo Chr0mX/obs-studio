@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["obs-rt-pipeline", "obs-sys", "obs-rust-capture"]
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "warn"
+
+# Panics must unwind: the plugin's FFI guard turns them into a log line, where
+# "abort" would take the whole OBS process down mid-stream.
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+debug = 1

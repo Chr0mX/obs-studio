@@ -1,0 +1,11 @@
+[package]
+name = "obs-sys"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+description = "Raw libobs bindings for the subset of the API used by the Rust plugins in this repository"
+license = "GPL-2.0-or-later"
+publish = false
+
+[lib]
+doctest = false
