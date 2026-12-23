@@ -109,7 +109,7 @@ jobs:
           -DENABLE_CORE_MODULES=OFF
           -DENABLE_BROWSER=OFF
           -DENABLE_SCRIPTING=OFF
-          -DOBS_VERSION_OVERRIDE=33.0.1
+          '-DOBS_VERSION_OVERRIDE=33.0.1'
       - name: Build libobs
         run: cmake --build build_x64 --config RelWithDebInfo --target libobs --parallel
       - name: Check Exports

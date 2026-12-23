@@ -24,7 +24,7 @@ Line counts are C, C++ and Objective-C including headers, without `deps/`: 396,1
 | 4 | `libobs/graphics` (math, effect and shader parsers, textures) | 17,000 | |
 | 5 | `libobs-d3d11` and `libobs-winrt` | 8,100 | |
 | 6 | `libobs` core (sources, scenes, encoders, outputs, settings, hotkeys, audio) | 50,000 | |
-| 7 | Windows plugins: capture, WASAPI, DirectShow, NVENC, QSV, FFmpeg, filters, streaming outputs | about 100,000 | display capture written as a separate source |
+| 7 | Windows plugins: capture, WASAPI, DirectShow, NVENC, QSV, FFmpeg, filters, streaming outputs | 119,000 | display capture written as a separate source |
 | 8 | `frontend` and `shared` (Qt user interface) | 112,000 | |
 | 9 | Linux and macOS: `libobs-opengl`, `libobs-metal`, their plugins | about 40,000 | |
 
