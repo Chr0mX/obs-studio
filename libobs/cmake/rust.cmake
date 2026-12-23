@@ -71,7 +71,7 @@ add_custom_target(
 add_dependencies(libobs libobs-rs-build)
 target_link_libraries(libobs PRIVATE "${_library}")
 if(OS_WINDOWS)
-  target_link_libraries(libobs PRIVATE ntdll userenv ws2_32 dbghelp)
+  target_link_libraries(libobs PRIVATE dbghelp ntdll synchronization userenv ws2_32)
 endif()
 
 # A linker takes only what is referenced from a static library, and plugins use functions
