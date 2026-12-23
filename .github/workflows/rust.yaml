@@ -1,0 +1,84 @@
+name: Rust
+on:
+  push:
+    branches:
+      - Rust-Rewrite
+    paths:
+      - 'rust/**'
+      - '.github/workflows/rust.yaml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rust-${{ github.ref }}
+  cancel-in-progress: true
+defaults:
+  run:
+    working-directory: rust
+env:
+  CARGO_TERM_COLOR: always
+jobs:
+  linux:
+    name: Linux checks 🐧
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Check formatting
+        run: cargo fmt --all --check
+      - name: Lint
+        run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+      - name: Test
+        run: cargo test --locked --package obs-rt-pipeline
+
+  windows:
+    name: Windows x64 plugin 🪟
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: rust
+    env:
+      # The oldest libobs API the plugin loads into.
+      OBS_API: '30.0'
+      OBS_RELEASE: '33.0.3'
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Build
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          rustc -vV
+          cargo clippy --locked --workspace --all-targets -- -D warnings
+          cargo build --locked --release --package obs-rust-capture
+      - name: Package
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          # The last line of JSON that names an executable is the unit test program.
+          $test = cargo test --locked --release --package obs-rust-capture --no-run --message-format=json |
+            ConvertFrom-Json | Where-Object executable | Select-Object -Last 1 -ExpandProperty executable
+          $data = "package/install/data/obs-plugins/obs_rust_capture"
+          New-Item -ItemType Directory -Force package/install/obs-plugins/64bit, $data | Out-Null
+          Copy-Item -Recurse obs-rust-capture/package/* package
+          Copy-Item target/release/obs_rust_capture.dll package/install/obs-plugins/64bit
+          Copy-Item -Recurse obs-rust-capture/data/* $data
+          Copy-Item $test package/live-test/live-test.exe
+      - name: Test Against Released OBS
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $obs = "$env:RUNNER_TEMP/obs"
+          curl.exe --fail --silent --show-error --retry 3 --output "$obs.zip" `
+            "https://cdn-fastly.obsproject.com/downloads/OBS-Studio-$env:OBS_RELEASE-Windows-x64.zip"
+          Expand-Archive "$obs.zip" $obs
+          $env:PATH = "$obs/bin/64bit;$env:PATH"
+          # Skips the live desktop test, which needs a real display.
+          ./package/live-test/live-test.exe
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: obs_rust_capture-windows-x64
+          path: rust/package
+          if-no-files-found: error

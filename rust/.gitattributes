@@ -1,0 +1,2 @@
+*.cmd text eol=crlf
+obs-rust-capture/package/README.txt text eol=crlf

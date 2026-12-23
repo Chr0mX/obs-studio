@@ -80,6 +80,10 @@ Copy-Item -Recurse -Force obs-rust-capture\data\* $data
 The DLL and the data directory must keep the same name, or the labels fall back to
 their translation keys.
 
+GitHub Actions (`.github/workflows/rust.yaml`) builds the same files with MSVC on every
+push to `Rust-Rewrite` that changes `rust/`. Each run has a zip with the plugin, a
+live capture test and install steps, built for OBS 30.0 and newer.
+
 ## Test
 
 ```bash
