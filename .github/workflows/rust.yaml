@@ -98,18 +98,21 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
+          submodules: recursive
       - name: Compare With the C Implementations
         working-directory: rust
         run: cargo test --locked --release --package libobs-rs --features reference
       - name: Configure
-        run: >
-          cmake --preset windows-ci-x64
-          -DENABLE_RUST=ON
-          -DENABLE_FRONTEND=OFF
-          -DENABLE_CORE_MODULES=OFF
-          -DENABLE_BROWSER=OFF
-          -DENABLE_SCRIPTING=OFF
-          '-DOBS_VERSION_OVERRIDE=33.0.1'
+        # CMake takes the version from the tag, which a shallow checkout lacks. The nested
+        # 32-bit configuration does not receive OBS_VERSION_OVERRIDE.
+        run: |
+          git tag 33.0.1
+          cmake --preset windows-ci-x64 `
+            -DENABLE_RUST=ON `
+            -DENABLE_FRONTEND=OFF `
+            -DENABLE_CORE_MODULES=OFF `
+            -DENABLE_BROWSER=OFF `
+            -DENABLE_SCRIPTING=OFF
       - name: Build libobs
         run: cmake --build build_x64 --config RelWithDebInfo --target libobs --parallel
       - name: Check Exports
